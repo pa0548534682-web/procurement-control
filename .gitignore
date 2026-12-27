@@ -1,0 +1,18 @@
+# Secrets: the real API key lives only here and must never be published
+.env
+
+# Local Python environment and caches
+.venv/
+__pycache__/
+
+# Temporary lock files that Excel and Word create while a file is open
+~$*
+
+# Internal work files, not part of the submission
+/docs/
+/.claude/
+/CLAUDE.md
+/*.docx
+
+# The assignment text belongs to the company, and this repository is public
+/home_assignment.pdf

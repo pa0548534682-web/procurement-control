@@ -1,0 +1,507 @@
+{
+  "created": "2026-12-27T23:33:06",
+  "rules": [
+    {
+      "procedure": "PR-01",
+      "section": "1.1",
+      "description": "תאריך קבלת הסחורה לא יקדם לתאריך ההזמנה.",
+      "threshold": null,
+      "query": "source != \"both\" or receipt_date >= order_date",
+      "exception_type": "קבלה לפני הזמנה",
+      "order_value": "order_date",
+      "receipt_value": "receipt_date",
+      "explanation": "הסחורה התקבלה בתאריך {receipt_date}, לפני תאריך ההזמנה ({order_date}) - פער של {order_date - receipt_date} ימים. יש לבדוק גם אם ההזמנה אושרה מראש.",
+      "id": "PR-01-1.1"
+    },
+    {
+      "procedure": "PR-01",
+      "section": "1.2",
+      "description": "מותר להזמין רק מספק שמופיע ברשימת הספקים המאושרים.",
+      "threshold": "קיים",
+      "query": "source == \"order_not_found\" or supplier_approved == threshold",
+      "exception_type": "ספק לא מאושר",
+      "order_value": "supplier_approved",
+      "receipt_value": "-",
+      "explanation": "סטטוס הספק {supplier_code} ברשימת הספקים המאושרים הוא {supplier_approved}, בעוד שנדרש {threshold}.",
+      "id": "PR-01-1.2"
+    },
+    {
+      "procedure": "PR-01",
+      "section": "4.2",
+      "description": "הזמנה שלא סופקה תוך 60 ימים מתאריך ההזמנה נחשבת חריגה.",
+      "threshold": 60,
+      "query": "source != \"orders_only\" or today - order_date <= threshold",
+      "exception_type": "הזמנה שלא סופקה",
+      "order_value": "order_date",
+      "receipt_value": "-",
+      "explanation": "עברו {today - order_date} ימים מתאריך ההזמנה ({order_date}) ועד היום ({today}) ללא קבלה, מעל הסף של {threshold} ימים. יש לבדוק אם מנהל הרכש האריך את ההזמנה.",
+      "id": "PR-01-4.2"
+    },
+    {
+      "procedure": "WH-04",
+      "section": "1.1",
+      "description": "לכל אספקה תופיע תעודת קבלה ייחודית פעם אחת בלבד בקובץ.",
+      "threshold": 1,
+      "query": "receipt_copies <= threshold",
+      "exception_type": "תעודה כפולה",
+      "order_value": "-",
+      "receipt_value": "receipt_copies",
+      "explanation": "תעודת הקבלה ({receipt_numbers}) מופיעה {receipt_copies} פעמים בקובץ, מעל המותר ({threshold}).",
+      "id": "WH-04-1.1"
+    },
+    {
+      "procedure": "WH-04",
+      "section": "1.3",
+      "description": "לא תתקבל סחורה ללא מספר הזמנה קיים בקובץ ההזמנות.",
+      "threshold": null,
+      "query": "source != \"order_not_found\"",
+      "exception_type": "הזמנה לא קיימת",
+      "order_value": "-",
+      "receipt_value": "order_number",
+      "explanation": "התקבלה סחורה עם מספר הזמנה {order_number}, שאינו קיים בקובץ ההזמנות.",
+      "id": "WH-04-1.3"
+    },
+    {
+      "procedure": "WH-04",
+      "section": "2.1",
+      "description": "הכמות שהתקבלה לא תפחת מהכמות שהוזמנה.",
+      "threshold": 0,
+      "query": "source != \"both\" or ordered_quantity - received_quantity <= threshold",
+      "exception_type": "חוסר בכמות",
+      "order_value": "ordered_quantity",
+      "receipt_value": "received_quantity",
+      "explanation": "הוזמנו {ordered_quantity} יחידות אך התקבלו {received_quantity} יחידות בלבד - חוסר של {ordered_quantity - received_quantity} יחידות (סף סטייה מותר: {threshold}).",
+      "id": "WH-04-2.1"
+    },
+    {
+      "procedure": "WH-04",
+      "section": "2.2",
+      "description": "הכמות שהתקבלה לא תעלה על הכמות שהוזמנה.",
+      "threshold": 0,
+      "query": "source != \"both\" or received_quantity - ordered_quantity <= threshold",
+      "exception_type": "עודף בכמות",
+      "order_value": "ordered_quantity",
+      "receipt_value": "received_quantity",
+      "explanation": "הוזמנו {ordered_quantity} יחידות אך התקבלו {received_quantity} יחידות - עודף של {received_quantity - ordered_quantity} יחידות (סף סטייה מותר: {threshold}). יש לבדוק אם מנהל הרכש אישר לקלוט את העודף.",
+      "id": "WH-04-2.2"
+    },
+    {
+      "procedure": "WH-04",
+      "section": "2.3",
+      "description": "לא יתקבל פריט שאינו מופיע בהזמנה.",
+      "threshold": null,
+      "query": "source != \"item_not_ordered\"",
+      "exception_type": "פריט שלא הוזמן",
+      "order_value": "-",
+      "receipt_value": "item_code",
+      "explanation": "התקבל פריט {item_code} ({item_description}) בכמות {received_quantity}, שאינו מופיע בהזמנה {order_number}.",
+      "id": "WH-04-2.3"
+    },
+    {
+      "procedure": "WH-04",
+      "section": "3.1",
+      "description": "אספקה תבוצע עד 30 ימים מתאריך ההזמנה.",
+      "threshold": 30,
+      "query": "source != \"both\" or receipt_date - order_date <= threshold",
+      "exception_type": "איחור באספקה",
+      "order_value": "order_date",
+      "receipt_value": "receipt_date",
+      "explanation": "הסחורה התקבלה בתאריך {receipt_date}, {receipt_date - order_date} ימים לאחר תאריך ההזמנה ({order_date}) - איחור של {receipt_date - order_date - threshold} ימים מעל הסף המותר ({threshold} ימים).",
+      "id": "WH-04-3.1"
+    }
+  ],
+  "problems": [],
+  "model_answer": {
+    "sections": [
+      {
+        "procedure": "INV-02",
+        "section": "1.1",
+        "is_rule": false,
+        "reason": "הסעיף עוסק בחשבונית שאינה מופיעה בטבלה, והתנאי המקביל לקבלה מוגדר ב-WH-04 סעיף 1.3."
+      },
+      {
+        "procedure": "INV-02",
+        "section": "1.2",
+        "is_rule": false,
+        "reason": "הסעיף עוסק בחשבונית שאינה מופיעה בטבלה, והדרישה לספק מאושר מוגדרת ב-PR-01 סעיף 1.2."
+      },
+      {
+        "procedure": "INV-02",
+        "section": "1.3",
+        "is_rule": false,
+        "reason": "תאריך החשבונית אינו מופיע בטבלה."
+      },
+      {
+        "procedure": "INV-02",
+        "section": "2.1",
+        "is_rule": false,
+        "reason": "הסעיף עוסק בהשוואת חשבונית, שאינה קיימת בטבלה."
+      },
+      {
+        "procedure": "INV-02",
+        "section": "2.2",
+        "is_rule": false,
+        "reason": "מחיר החשבונית לבדיקת סטייה מהמחיר המוסכם אינו מופיע בטבלה."
+      },
+      {
+        "procedure": "INV-02",
+        "section": "2.3",
+        "is_rule": false,
+        "reason": "הכמות בחשבונית אינה מופיעה בטבלה."
+      },
+      {
+        "procedure": "INV-02",
+        "section": "2.4",
+        "is_rule": false,
+        "reason": "מחיר החשבונית אינו מופיע בטבלה והסעיף רק מבהיר שמחיר נמוך אינו חריגה."
+      },
+      {
+        "procedure": "INV-02",
+        "section": "3.1",
+        "is_rule": false,
+        "reason": "הסעיף עוסק בחישוב מע״מ בחשבונית ואינו כלל שניתן לבדוק בטבלה."
+      },
+      {
+        "procedure": "INV-02",
+        "section": "3.2",
+        "is_rule": false,
+        "reason": "סך החשבונית והפרשי עיגול אינם מופיעים בטבלה."
+      },
+      {
+        "procedure": "INV-02",
+        "section": "3.3",
+        "is_rule": false,
+        "reason": "מספר החשבונית אינו מופיע בטבלה."
+      },
+      {
+        "procedure": "INV-02",
+        "section": "4.1",
+        "is_rule": false,
+        "reason": "הסעיף מתאר תהליך טיפול בחריגה וזמן טיפול ולא כלל בדיקה על שדות הטבלה."
+      },
+      {
+        "procedure": "INV-02",
+        "section": "4.2",
+        "is_rule": false,
+        "reason": "פרטי חשבון בנק אינם מופיעים בטבלה."
+      },
+      {
+        "procedure": "INV-02",
+        "section": "5.1",
+        "is_rule": false,
+        "reason": "הסעיף עוסק בממשל ובאישור ידני של חשבונית ואינו ניתן לבדיקה בטבלה."
+      },
+      {
+        "procedure": "INV-02",
+        "section": "5.2",
+        "is_rule": false,
+        "reason": "הסעיף הוא הנחיית אבטחה כללית ואינו כלל לבדיקת הזמנה או קבלה."
+      },
+      {
+        "procedure": "PAY-05",
+        "section": "1.1",
+        "is_rule": false,
+        "reason": "מועדי תשלום אינם מופיעים בטבלה."
+      },
+      {
+        "procedure": "PAY-05",
+        "section": "1.2",
+        "is_rule": false,
+        "reason": "מועדי תשלום וימי עסקים אינם מופיעים בטבלה."
+      },
+      {
+        "procedure": "PAY-05",
+        "section": "2.1",
+        "is_rule": false,
+        "reason": "פרטי תשלום וחתימות אישור אינם מופיעים בטבלה."
+      },
+      {
+        "procedure": "PAY-05",
+        "section": "2.2",
+        "is_rule": false,
+        "reason": "פרטי תשלום וחתימות אישור אינם מופיעים בטבלה."
+      },
+      {
+        "procedure": "PAY-05",
+        "section": "3.1",
+        "is_rule": false,
+        "reason": "סטטוס תשלום ובקרת חשבונית אינם מופיעים בטבלה."
+      },
+      {
+        "procedure": "PAY-05",
+        "section": "3.2",
+        "is_rule": false,
+        "reason": "מחיר החשבונית ועיכוב תשלום אינם מופיעים בטבלה."
+      },
+      {
+        "procedure": "PAY-05",
+        "section": "4.1",
+        "is_rule": false,
+        "reason": "תשלום דחוף, נימוק בכתב ואישור סמנכ״ל אינם מופיעים בטבלה."
+      },
+      {
+        "procedure": "PR-01",
+        "section": "1.1",
+        "is_rule": true,
+        "reason": "הסעיף דורש שההזמנה תקדם לקבלת הסחורה, וניתן לבדוק זאת באמצעות השוואת תאריך הקבלה לתאריך ההזמנה."
+      },
+      {
+        "procedure": "PR-01",
+        "section": "1.2",
+        "is_rule": true,
+        "reason": "הסעיף דורש להזמין רק מספק מאושר, וניתן לבדוק זאת באמצעות השדה supplier_approved."
+      },
+      {
+        "procedure": "PR-01",
+        "section": "2.1",
+        "is_rule": false,
+        "reason": "זהות הגורם המאשר אינה מופיעה בטבלה."
+      },
+      {
+        "procedure": "PR-01",
+        "section": "2.2",
+        "is_rule": false,
+        "reason": "זהות הגורם המאשר אינה מופיעה בטבלה."
+      },
+      {
+        "procedure": "PR-01",
+        "section": "2.3",
+        "is_rule": false,
+        "reason": "זהות הגורם המאשר אינה מופיעה בטבלה."
+      },
+      {
+        "procedure": "PR-01",
+        "section": "2.4",
+        "is_rule": false,
+        "reason": "לא ניתן לבדוק כוונה לפיצול הזמנה לעקיפת מדרג אישורים לפי שדות שורה בטבלה."
+      },
+      {
+        "procedure": "PR-01",
+        "section": "3.1",
+        "is_rule": false,
+        "reason": "מספר הצעות המחיר אינו מופיע בטבלה."
+      },
+      {
+        "procedure": "PR-01",
+        "section": "3.2",
+        "is_rule": false,
+        "reason": "פטור מספק יחיד ואישור כתוב אינם מופיעים בטבלה."
+      },
+      {
+        "procedure": "PR-01",
+        "section": "4.1",
+        "is_rule": false,
+        "reason": "היסטוריית שינויים ואישורים חדשים אינם מופיעים בטבלה."
+      },
+      {
+        "procedure": "PR-01",
+        "section": "4.2",
+        "is_rule": true,
+        "reason": "הסעיף קובע שהזמנה שלא סופקה תוך 60 ימים מתבטלת, וניתן לבדוק זאת לפי source, order_date ו-today."
+      },
+      {
+        "procedure": "SUP-03",
+        "section": "1.1",
+        "is_rule": false,
+        "reason": "מסמכי פתיחת ספק אינם מופיעים בטבלה."
+      },
+      {
+        "procedure": "SUP-03",
+        "section": "1.2",
+        "is_rule": false,
+        "reason": "הפרדת תפקידים וזהות מבצעי הפעולות אינן מופיעות בטבלה."
+      },
+      {
+        "procedure": "SUP-03",
+        "section": "2.1",
+        "is_rule": false,
+        "reason": "תנאי תשלום אינם מופיעים בטבלה."
+      },
+      {
+        "procedure": "SUP-03",
+        "section": "2.2",
+        "is_rule": false,
+        "reason": "סוג הספק ותנאי תשלום אינם מופיעים בטבלה."
+      },
+      {
+        "procedure": "SUP-03",
+        "section": "2.3",
+        "is_rule": false,
+        "reason": "סוג הספק ותנאי תשלום אינם מופיעים בטבלה."
+      },
+      {
+        "procedure": "SUP-03",
+        "section": "3.1",
+        "is_rule": false,
+        "reason": "תהליך אימות טלפוני לשינוי חשבון בנק אינו מופיע בטבלה."
+      },
+      {
+        "procedure": "SUP-03",
+        "section": "3.2",
+        "is_rule": false,
+        "reason": "אישור שינוי חשבון בנק אינו מופיע בטבלה."
+      },
+      {
+        "procedure": "SUP-03",
+        "section": "3.3",
+        "is_rule": false,
+        "reason": "עצירת תשלומים ואימות חשבון בנק אינם מופיעים בטבלה."
+      },
+      {
+        "procedure": "SUP-03",
+        "section": "4.1",
+        "is_rule": false,
+        "reason": "הסעיף דורש ספירת חריגות מצטברת לרבעון לפי ספק ואינו בדיקה ברמת שורה בודדת."
+      },
+      {
+        "procedure": "WH-04",
+        "section": "1.1",
+        "is_rule": true,
+        "reason": "הסעיף דורש מספר ייחודי לתעודת קבלה, וניתן לבדוק כפילות באמצעות השדה receipt_copies."
+      },
+      {
+        "procedure": "WH-04",
+        "section": "1.2",
+        "is_rule": false,
+        "reason": "הסעיף מגדיר רק כיצד נספרת הכמות שהתקבלה ואינו קובע חריגה."
+      },
+      {
+        "procedure": "WH-04",
+        "section": "1.3",
+        "is_rule": true,
+        "reason": "הסעיף אוסר קבלת סחורה ללא מספר הזמנה קיים, וניתן לבדוק זאת באמצעות השדה source."
+      },
+      {
+        "procedure": "WH-04",
+        "section": "2.1",
+        "is_rule": true,
+        "reason": "הסעיף קובע שחוסר בכמות הוא חריגה הדורשת דיווח, וניתן לבדוק זאת בהשוואת הכמויות."
+      },
+      {
+        "procedure": "WH-04",
+        "section": "2.2",
+        "is_rule": true,
+        "reason": "הסעיף קובע שעודף מעל הכמות שהוזמנה הוא חריגה, וניתן לבדוק זאת בהשוואת הכמויות."
+      },
+      {
+        "procedure": "WH-04",
+        "section": "2.3",
+        "is_rule": true,
+        "reason": "הסעיף קובע שפריט שלא הוזמן הוא חריגה, וניתן לבדוק זאת באמצעות השדה source."
+      },
+      {
+        "procedure": "WH-04",
+        "section": "3.1",
+        "is_rule": true,
+        "reason": "הסעיף קובע שאספקה אחרי יותר מ-30 ימים מתאריך ההזמנה היא איחור, וניתן לבדוק זאת לפי תאריך הקבלה וההזמנה."
+      },
+      {
+        "procedure": "WH-04",
+        "section": "4.1",
+        "is_rule": false,
+        "reason": "נתוני סחורה פגומה, צילום ותיעוד בתעודה אינם מופיעים בטבלה."
+      }
+    ],
+    "rules": [
+      {
+        "procedure": "PR-01",
+        "section": "1.1",
+        "description": "תאריך קבלת הסחורה לא יקדם לתאריך ההזמנה.",
+        "threshold": "",
+        "query": "source != \"both\" or receipt_date >= order_date",
+        "exception_type": "קבלה לפני הזמנה",
+        "order_value": "order_date",
+        "receipt_value": "receipt_date",
+        "explanation": "הסחורה התקבלה בתאריך {receipt_date}, לפני תאריך ההזמנה ({order_date}) - פער של {order_date - receipt_date} ימים. יש לבדוק גם אם ההזמנה אושרה מראש."
+      },
+      {
+        "procedure": "PR-01",
+        "section": "1.2",
+        "description": "מותר להזמין רק מספק שמופיע ברשימת הספקים המאושרים.",
+        "threshold": "קיים",
+        "query": "source == \"order_not_found\" or supplier_approved == threshold",
+        "exception_type": "ספק לא מאושר",
+        "order_value": "supplier_approved",
+        "receipt_value": "-",
+        "explanation": "סטטוס הספק {supplier_code} ברשימת הספקים המאושרים הוא {supplier_approved}, בעוד שנדרש {threshold}."
+      },
+      {
+        "procedure": "PR-01",
+        "section": "4.2",
+        "description": "הזמנה שלא סופקה תוך 60 ימים מתאריך ההזמנה נחשבת חריגה.",
+        "threshold": "60",
+        "query": "source != \"orders_only\" or today - order_date <= threshold",
+        "exception_type": "הזמנה שלא סופקה",
+        "order_value": "order_date",
+        "receipt_value": "-",
+        "explanation": "עברו {today - order_date} ימים מתאריך ההזמנה ({order_date}) ועד היום ({today}) ללא קבלה, מעל הסף של {threshold} ימים. יש לבדוק אם מנהל הרכש האריך את ההזמנה."
+      },
+      {
+        "procedure": "WH-04",
+        "section": "1.1",
+        "description": "לכל אספקה תופיע תעודת קבלה ייחודית פעם אחת בלבד בקובץ.",
+        "threshold": "1",
+        "query": "receipt_copies <= threshold",
+        "exception_type": "תעודה כפולה",
+        "order_value": "-",
+        "receipt_value": "receipt_copies",
+        "explanation": "תעודת הקבלה ({receipt_numbers}) מופיעה {receipt_copies} פעמים בקובץ, מעל המותר ({threshold})."
+      },
+      {
+        "procedure": "WH-04",
+        "section": "1.3",
+        "description": "לא תתקבל סחורה ללא מספר הזמנה קיים בקובץ ההזמנות.",
+        "threshold": "",
+        "query": "source != \"order_not_found\"",
+        "exception_type": "הזמנה לא קיימת",
+        "order_value": "-",
+        "receipt_value": "order_number",
+        "explanation": "התקבלה סחורה עם מספר הזמנה {order_number}, שאינו קיים בקובץ ההזמנות."
+      },
+      {
+        "procedure": "WH-04",
+        "section": "2.1",
+        "description": "הכמות שהתקבלה לא תפחת מהכמות שהוזמנה.",
+        "threshold": "0",
+        "query": "source != \"both\" or ordered_quantity - received_quantity <= threshold",
+        "exception_type": "חוסר בכמות",
+        "order_value": "ordered_quantity",
+        "receipt_value": "received_quantity",
+        "explanation": "הוזמנו {ordered_quantity} יחידות אך התקבלו {received_quantity} יחידות בלבד - חוסר של {ordered_quantity - received_quantity} יחידות (סף סטייה מותר: {threshold})."
+      },
+      {
+        "procedure": "WH-04",
+        "section": "2.2",
+        "description": "הכמות שהתקבלה לא תעלה על הכמות שהוזמנה.",
+        "threshold": "0",
+        "query": "source != \"both\" or received_quantity - ordered_quantity <= threshold",
+        "exception_type": "עודף בכמות",
+        "order_value": "ordered_quantity",
+        "receipt_value": "received_quantity",
+        "explanation": "הוזמנו {ordered_quantity} יחידות אך התקבלו {received_quantity} יחידות - עודף של {received_quantity - ordered_quantity} יחידות (סף סטייה מותר: {threshold}). יש לבדוק אם מנהל הרכש אישר לקלוט את העודף."
+      },
+      {
+        "procedure": "WH-04",
+        "section": "2.3",
+        "description": "לא יתקבל פריט שאינו מופיע בהזמנה.",
+        "threshold": "",
+        "query": "source != \"item_not_ordered\"",
+        "exception_type": "פריט שלא הוזמן",
+        "order_value": "-",
+        "receipt_value": "item_code",
+        "explanation": "התקבל פריט {item_code} ({item_description}) בכמות {received_quantity}, שאינו מופיע בהזמנה {order_number}."
+      },
+      {
+        "procedure": "WH-04",
+        "section": "3.1",
+        "description": "אספקה תבוצע עד 30 ימים מתאריך ההזמנה.",
+        "threshold": "30",
+        "query": "source != \"both\" or receipt_date - order_date <= threshold",
+        "exception_type": "איחור באספקה",
+        "order_value": "order_date",
+        "receipt_value": "receipt_date",
+        "explanation": "הסחורה התקבלה בתאריך {receipt_date}, {receipt_date - order_date} ימים לאחר תאריך ההזמנה ({order_date}) - איחור של {receipt_date - order_date - threshold} ימים מעל הסף המותר ({threshold} ימים)."
+      }
+    ]
+  }
+}
